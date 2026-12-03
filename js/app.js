@@ -359,12 +359,12 @@
     }
   }
 
-  const discTracks = [...data.tracks];
+  const discTracks = data.tracks.filter(track => track.file);
   if (data.bonusTrack?.file) discTracks.push(data.bonusTrack);
   const discPlayer = new window.AlbumPlayer(document.querySelector("#disc-audio"), discTracks, player => {
     if (!discTracks.length) return;
     syncDiscMotion(player);
-    booklet?.setDiscTrack(player.loaded ? player.index : -1);
+    booklet?.setDiscTrack(player.loaded ? data.tracks.indexOf(player.track) : -1);
     discButton.classList.toggle("is-playing", player.isPlaying);
     discButton.setAttribute("aria-pressed", String(player.isPlaying));
     discButton.setAttribute("aria-label", player.isPlaying || player.pending || player.buffering ? "Pausar álbum" : "Reproduzir álbum");
@@ -392,7 +392,9 @@
   bonusPlayer.onBeforePlay = () => discPlayer.pause();
   booklet = new window.AlbumBooklet(data, bonusPlayer);
   /* Tapping the current track pauses or resumes it; any other starts there. */
-  booklet.onSelectTrack = index => {
+  booklet.onSelectTrack = position => {
+    const index = discTracks.indexOf(data.tracks[position]);
+    if (index < 0) return;
     if (discPlayer.loaded && discPlayer.index === index && !discPlayer.finished) discPlayer.toggle();
     else { discPlayer.load(index); discPlayer.play(); }
   };

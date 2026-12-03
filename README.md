@@ -1,6 +1,6 @@
 # True Colors
 
-Álbum interativo sobre a água. Toque na capa para abrir o estojo, gire o CD, retire o encarte ou toque na logo para revelar as Polaroids. A edição inicial vem sem músicas. Nesse estado, tocar no CD liga e desliga o giro de demonstração.
+Álbum interativo sobre a água. Toque na capa para abrir o estojo, gire o CD, retire o encarte ou toque na logo para revelar as Polaroids. O disco percorre as faixas com áudio na ordem do encarte. Toque em uma capa para começar por aquela faixa.
 
 ## Rodar localmente
 
@@ -8,13 +8,9 @@ Na raiz deste repositório, execute `python3 -m http.server 8000` e abra `http:/
 
 ## Adicionar música
 
-Coloque o MP3 em `assets/audio/`. Em `js/data.js`, adicione um objeto a `tracks` para cada faixa, na ordem desejada. Exemplo de entrada:
+Guarde cada MP3 em `assets/audio/` e a capa em `assets/img/covers/`. Em `js/data.js`, preencha os campos `artist`, `cover`, `file` e `durationHint` (segundos) na entrada correspondente de `tracks`. A posição na lista determina a numeração. Faixas que aguardam o áudio aparecem no encarte e são puladas na reprodução.
 
-```js
-{ id: "track-01", title: "Título", artist: "Artista", file: "assets/audio/01-titulo.mp3", durationHint: 210, description: "" }
-```
-
-A duração é em segundos. A lista do encarte é preenchida automaticamente. Para ativar a fita final, substitua `bonusTrack: null` por um objeto no mesmo formato, com um ID próprio. O disco inclui a faixa bônus uma vez ao fim da fila. Para criar páginas de comentários, acrescente em `booklet.pages` uma entrada com `type: "tracks"`, `eyebrow`, `title` e `trackIds`.
+O encarte agrupa três faixas por página (`perPage`). A página de fotos e a página da fita ficam guardadas com `enabled: false`. A Polaroid da logo é independente. Para reativar a fita, configure também `bonusTrack`.
 
 ## Artes
 

@@ -13,7 +13,17 @@
       /* Set by app.js: plays the disc from a public track index. */
       this.onSelectTrack = () => {};
       this.discTrack = -1;
-      this.pages = [...data.booklet.pages.filter(page => page.enabled !== false), { ...data.booklet.bonusPage, type: "bonus" }];
+      this.pages = data.booklet.pages.filter(page => page.enabled !== false).flatMap(page => {
+        if (page.type !== "shelf") return [page];
+        const count = page.perPage;
+        return Array.from({ length: Math.max(1, Math.ceil(data.tracks.length / count)) }, (_, i) => {
+          const first = i * count;
+          const last = Math.min(first + count, data.tracks.length);
+          const number = n => String(n).padStart(2, "0");
+          return { type: "shelf", first, last, eyebrow: data.title, title: last ? `Faixas ${number(first + 1)}–${number(last)}` : "Faixas" };
+        });
+      });
+      if (data.booklet.bonusPage?.enabled !== false) this.pages.push({ ...data.booklet.bonusPage, type: "bonus" });
       this.index = 0;
       this.busy = false;
       this.openRequest = 0;
@@ -89,7 +99,7 @@
       if (this.busy || this.dialog.open) return;
       this.busy = true;
       const request = ++this.openRequest;
-      this.prepareCassette();
+      if (this.pages.some(page => page.type === "bonus")) this.prepareCassette();
       await Promise.all([window.albumFontsReady, window.albumPaperReady]);
       if (request !== this.openRequest) return;
       if (!this.experience.classList.contains("is-open")) { this.busy = false; return; }
@@ -393,6 +403,39 @@
           item.append(element("span", "track-number", String(position + 1).padStart(2, "0")), copy);
           list.append(item);
         });
+        fragment.append(list);
+      } else if (definition.type === "shelf") {
+        const list = element("ol", "record-shelf");
+        list.start = definition.first + 1;
+        this.data.tracks.slice(definition.first, definition.last).forEach((track, offset) => {
+          const position = definition.first + offset;
+          const number = String(position + 1).padStart(2, "0");
+          const item = element("li");
+          const row = element(track.file ? "button" : "div", "record-row");
+          if (track.file) {
+            row.classList.add("full-track-button");
+            row.type = "button";
+            row.dataset.track = String(position);
+            row.addEventListener("click", () => this.onSelectTrack(position));
+          }
+          const artwork = element("span", "record-cover", track.cover ? "" : number);
+          artwork.setAttribute("aria-hidden", "true");
+          if (track.cover) {
+            const image = element("img");
+            image.src = track.cover;
+            image.alt = "";
+            image.draggable = false;
+            artwork.append(image);
+          }
+          const label = element("span", "record-label");
+          label.append(element("span", "record-number", number), element("strong", "full-track-title", track.title));
+          if (track.artist) label.append(element("span", "record-artist", track.artist));
+          if (!track.file) label.append(element("small", "record-pending", "Áudio em breve"));
+          row.append(artwork, label);
+          item.append(row);
+          list.append(item);
+        });
+        this.markDiscTrack(list);
         fragment.append(list);
       } else if (definition.type === "tracklist") {
         const list = element("ol", "full-track-list");
