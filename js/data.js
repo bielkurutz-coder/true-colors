@@ -17,7 +17,7 @@ window.ALBUM_DATA = {
   tracks: [
     {"id":"track-01","title":"we fell in love in october","artist":"girl in red","cover":"assets/img/covers/01.jpg","file":"assets/audio/01.mp3","durationHint":184},
     {"id":"track-02","title":"Out Of My League","artist":"Fitz and The Tantrums","cover":"assets/img/covers/02.jpg","file":"assets/audio/02.mp3","durationHint":209},
-    {"id":"track-03","title":"Sleep On The Floor"},
+    {"id":"track-03","title":"Sleep On The Floor","artist":"The Lumineers","cover":"assets/img/covers/03.jpg","file":"assets/audio/03.mp3","durationHint":212},
     {"id":"track-04","title":"I Feel It Coming","artist":"The Weeknd feat. Daft Punk","cover":"assets/img/covers/04.jpg","file":"assets/audio/04.mp3","durationHint":269},
     {"id":"track-05","title":"Eight Days a Week","artist":"The Beatles","cover":"assets/img/covers/05.jpg","file":"assets/audio/05.mp3","durationHint":164},
     {"id":"track-06","title":"I Want To Know What Love Is","artist":"Foreigner","cover":"assets/img/covers/06.jpg","file":"assets/audio/06.mp3","durationHint":301},
